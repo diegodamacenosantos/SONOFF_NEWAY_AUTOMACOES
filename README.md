@@ -66,6 +66,18 @@ Um aparelho conta como online se estiver online pela rede local ou pela nuvem.
 | Emitir ao iniciar | só no tipo Status, e vem marcado. Marcado: o estado atual sai uma vez a cada carga da conta, sem esperar uma mudança. Desmarcado: só saem as mudanças |
 | Comando, Ter saída, Atraso, Passar adiante | só no tipo Comando (explicados abaixo) |
 
+### Saída (onde o resultado é entregue)
+
+É o último campo do nó e aparece quando ele tem saída.
+
+| Opção | O que acontece |
+|---|---|
+| `msg.` | padrão `msg.payload`. O valor vai nessa propriedade; com outro nome, como `msg.luz`, o `msg.payload` não é trocado |
+| `flow.` | o valor é gravado na variável do fluxo, e a mensagem continua saindo com ele em `msg.payload` |
+| `global.` | o mesmo, em uma variável global |
+
+No Status e na Leitura com **Todos os códigos**, `flow.` e `global.` recebem um objeto com todos os códigos. No Comando, o resultado é o valor de **Passar adiante**; com ele vazio e a Saída em `msg.payload`, a mensagem original segue sem mudança, e em outro destino é entregue o valor enviado ao aparelho (em `flow.` e `global.`, o `msg.payload` original é mantido).
+
 ### Tipo: Status (só saída)
 
 Emite uma mensagem por código que mudou, em tempo real. Valor repetido não sai. Com **Emitir ao iniciar**, o estado atual sai uma vez a cada carga da conta.
