@@ -37,9 +37,14 @@ A instalação é feita dentro do próprio Node-RED.
 | Código do país | o código do seu país com `+`, por exemplo `+55` para o Brasil; a região da nuvem é descoberta sozinha |
 | Modo | como o nó fala com os aparelhos: Automático, Local ou Nuvem (explicado abaixo) |
 
-3. Faça o **Deploy**. A etiqueta da conta mostra `N/M online` quando está funcionando.
+3. Faça o **Deploy**.
 
-Na conta também há o botão **Atualizar lista** (campo "Nuvem"). Ele refaz o login e baixa a lista de aparelhos de novo. A sessão fica salva e é reaproveitada: reiniciar o Node-RED não refaz o login.
+Quando a conta tem um problema (sem login ou erro), o nó **Sonoff** que está sem o aparelho, ou com ele offline, mostra `conta: motivo` na etiqueta.
+
+No editor da conta, em **Nuvem**, há dois botões (a conta precisa estar implantada):
+
+- **Atualizar lista:** refaz o login, baixa a lista de aparelhos de novo e tira da lista os que saíram da conta. A sessão fica salva e é reaproveitada: reiniciar o Node-RED não refaz o login.
+- **Ver dados brutos:** mostra as últimas respostas e mensagens, útil para diagnóstico. Chaves e tokens aparecem escondidos.
 
 ### Modos
 
@@ -58,12 +63,12 @@ Um aparelho conta como online se estiver online pela rede local ou pela nuvem.
 | Tipo | define o que o nó faz e quais portas tem: Status, Leitura ou Comando (explicados abaixo) |
 | Dispositivo | o aparelho, escolhido numa lista com os aparelhos da conta ("- offline" aparece nos que não estão ativos) |
 | Código | opcional. O ponto de dados do aparelho a usar (por exemplo `switch`, `switch_1`). A lista mostra os códigos do aparelho escolhido. Em "Todos os códigos", o nó trata todos |
-| Emitir ao iniciar | só no tipo Status. Marcado: assim que a conta carrega, o estado atual sai uma vez, sem esperar uma mudança |
+| Emitir ao iniciar | só no tipo Status, e vem marcado. Marcado: o estado atual sai uma vez a cada carga da conta, sem esperar uma mudança. Desmarcado: só saem as mudanças |
 | Comando, Ter saída, Atraso, Passar adiante | só no tipo Comando (explicados abaixo) |
 
 ### Tipo: Status (só saída)
 
-Emite uma mensagem por código que mudou, em tempo real. Com **Emitir ao iniciar**, o estado atual sai assim que a conta carrega.
+Emite uma mensagem por código que mudou, em tempo real. Valor repetido não sai. Com **Emitir ao iniciar**, o estado atual sai uma vez a cada carga da conta.
 
 | Campo | Conteúdo |
 |---|---|
@@ -75,7 +80,7 @@ Emite uma mensagem por código que mudou, em tempo real. Com **Emitir ao iniciar
 
 ### Tipo: Leitura (entrada e saída)
 
-Qualquer mensagem na entrada consulta o aparelho e devolve na saída o valor atual do código escolhido (ou de todos), mantendo as propriedades da mensagem de entrada. Com o aparelho offline, dá erro e nada sai.
+Qualquer mensagem na entrada consulta o aparelho e devolve na saída o valor atual do código escolhido (ou de todos), mantendo as propriedades da mensagem de entrada. Mudança encontrada na consulta também sai nos nós em Status. Com o aparelho offline, dá erro e nada sai.
 
 ### Tipo: Comando (entrada; saída opcional)
 
@@ -83,10 +88,10 @@ Envia o comando ao aparelho. Por padrão o nó não tem saída.
 
 **Qual valor enviar**
 
-- **Campo Comando (valor fixo):** tem um seletor de tipo (texto, número ou booleano). Preenchido, qualquer mensagem na entrada envia esse valor ao Código escolhido, sem precisar de *inject* com payload. Com o Código em "Todos", o código vem de `msg.topic`. Para ligar um relé: Código `switch_1`, Comando booleano `true`, e um *inject* qualquer na entrada.
+- **Campo Comando (valor fixo):** tem um seletor de tipo (texto, número ou booleano). Preenchido, qualquer mensagem na entrada envia esse valor ao Código escolhido, sem precisar de *inject* com payload. Com o Código em "Todos", o código vem de `msg.topic`. Em texto, `ON`/`true` e `OFF`/`false` viram verdadeiro e falso, e número em texto vira número (`1` liga e `0` desliga). Para ligar um relé: Código `switch_1`, Comando booleano `true`, e um *inject* qualquer na entrada.
 - **Campo Comando vazio:** o valor vem da mensagem:
   - Com um Código escolhido, `msg.payload` é o valor. `ON`, `true` e `1` ligam; `OFF`, `false` e `0` desligam.
-  - Com o Código em "Todos", o código vem de `msg.topic` e o valor de `msg.payload`, ou `msg.payload` é um objeto como `{"switch_1": true}`.
+  - Com o Código em "Todos", o código vem de `msg.topic` e o valor de `msg.payload`, ou `msg.payload` é um objeto como `{"switch_1": true}` ou uma lista como `[{"code":"switch_1","value":true}]`.
 - **Comando bruto:** `msg.zeroconf = {comando: "pulse", dados: {pulse: "on", pulseWidth: 1000}}` envia qualquer comando do protocolo local e vale mais que o valor fixo.
 
 **Saída e atraso (para encadear nós)**
@@ -95,7 +100,7 @@ Envia o comando ao aparelho. Por padrão o nó não tem saída.
 - **Atraso (s):** depois de enviar o comando, o nó espera esse tempo, em segundos.
 - **Passar adiante:** texto ou número que vira o `msg.payload` da mensagem emitida na saída. Vazio, a mensagem original segue sem mudança.
 
-Se o comando falhar, nada sai. Se o nó for reimplantado durante a espera, a espera é cancelada. A etiqueta do nó mostra `código=valor` (verde quando verdadeiro), `offline`, `sem chave` (aparelho cifrado sem chave) ou o erro em vermelho.
+Se o comando falhar, nada sai. Se o nó for reimplantado durante a espera, a espera é cancelada. A etiqueta do nó mostra `código=valor` (verde quando verdadeiro), `offline`, `aguardando aparelho`, `conta: motivo` (problema na conta), `sem chave` (aparelho cifrado sem chave) ou o erro em vermelho.
 
 **Ligar, esperar e seguir.** Tipo: Comando, Código `switch_1`, Comando booleano `true`, **Ter saída** marcada, Atraso `5`, Passar adiante número `1`. Um *inject* liga o relé, o nó espera 5 segundos e emite `payload` = `1`, que você liga ao próximo nó (por exemplo outro Sonoff em Comando, para desligar depois).
 
