@@ -60,10 +60,10 @@ Um aparelho conta como online se estiver online pela rede local ou pela nuvem.
 |---|---|
 | Nome | só um rótulo para você reconhecer o nó no fluxo (opcional) |
 | Conta | a conta eWeLink criada acima |
-| Tipo | define o que o nó faz e quais portas tem: Status, Leitura ou Comando (explicados abaixo) |
+| Tipo | define o que o nó faz e quais portas tem: Estado, Leitura ou Comando (explicados abaixo) |
 | Dispositivo | o aparelho, escolhido numa lista com os aparelhos da conta ("- offline" aparece nos que não estão ativos) |
 | Código | opcional. O ponto de dados do aparelho a usar (por exemplo `switch`, `switch_1`). A lista mostra os códigos do aparelho escolhido. Em "Todos os códigos", o nó trata todos |
-| Emitir ao iniciar | só no tipo Status, e vem marcado. Marcado: o estado atual sai uma vez a cada carga da conta, sem esperar uma mudança. Desmarcado: só saem as mudanças |
+| Emitir ao iniciar | só no tipo Estado, e vem marcado. Marcado: o estado atual sai uma vez a cada carga da conta, sem esperar uma mudança. Desmarcado: só saem as mudanças |
 | Comando, Ter saída, Atraso, Passar adiante | só no tipo Comando (explicados abaixo) |
 
 ### Saída (onde o resultado é entregue)
@@ -76,9 +76,9 @@ Um aparelho conta como online se estiver online pela rede local ou pela nuvem.
 | `flow.` | o valor é gravado na variável do fluxo, e a mensagem continua saindo com ele em `msg.payload` |
 | `global.` | o mesmo, em uma variável global |
 
-No Status e na Leitura com **Todos os códigos**, `flow.` e `global.` recebem um objeto com todos os códigos. No Comando, o resultado é o valor de **Passar adiante**; com ele vazio e a Saída em `msg.payload`, a mensagem original segue sem mudança, e em outro destino é entregue o valor enviado ao aparelho (em `flow.` e `global.`, o `msg.payload` original é mantido).
+No Estado e na Leitura com **Todos os códigos**, `flow.` e `global.` recebem um objeto com todos os códigos. No Comando, o resultado é o valor de **Passar adiante**; com ele vazio e a Saída em `msg.payload`, a mensagem original segue sem mudança, e em outro destino é entregue o valor enviado ao aparelho (em `flow.` e `global.`, o `msg.payload` original é mantido).
 
-### Tipo: Status (só saída)
+### Tipo: Estado
 
 Emite uma mensagem por código que mudou, em tempo real. Valor repetido não sai. Com **Emitir ao iniciar**, o estado atual sai uma vez a cada carga da conta.
 
@@ -90,11 +90,11 @@ Emite uma mensagem por código que mudou, em tempo real. Valor repetido não sai
 | `msg.name` | nome do aparelho |
 | `msg.status` | todos os códigos e valores atuais |
 
-### Tipo: Leitura (entrada e saída)
+### Tipo: Leitura
 
-Qualquer mensagem na entrada consulta o aparelho e devolve na saída o valor atual do código escolhido (ou de todos), mantendo as propriedades da mensagem de entrada. Mudança encontrada na consulta também sai nos nós em Status. Com o aparelho offline, dá erro e nada sai.
+Qualquer mensagem na entrada consulta o aparelho e devolve na saída o valor atual do código escolhido (ou de todos), mantendo as propriedades da mensagem de entrada. Mudança encontrada na consulta também sai nos nós em Estado. Com o aparelho offline, dá erro e nada sai.
 
-### Tipo: Comando (entrada; saída opcional)
+### Tipo: Comando
 
 Envia o comando ao aparelho. Por padrão o nó não tem saída.
 
