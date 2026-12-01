@@ -92,7 +92,7 @@ Emite uma mensagem por código que mudou, em tempo real. Valor repetido não sai
 
 ### Tipo: Leitura
 
-Qualquer mensagem na entrada consulta o aparelho e devolve na saída o valor atual do código escolhido (ou de todos), mantendo as propriedades da mensagem de entrada. Mudança encontrada na consulta também sai nos nós em Estado. Com o aparelho offline, dá erro e nada sai.
+Qualquer mensagem na entrada consulta o aparelho e devolve na saída o valor atual do código escolhido (ou de todos), mantendo as propriedades da mensagem de entrada. Mudança encontrada na consulta também sai nos nós em Estado. Com o aparelho offline, dá erro e nada sai; se o código escolhido não existir no aparelho, também dá erro.
 
 ### Tipo: Comando
 
@@ -111,7 +111,7 @@ Envia o comando ao aparelho. Por padrão o nó não tem saída.
 
 - **Ter saída:** marque para o nó ganhar uma saída.
 - **Atraso (s):** depois de enviar o comando, o nó espera esse tempo, em segundos.
-- **Passar adiante:** texto ou número que vira o `msg.payload` da mensagem emitida na saída. Vazio, a mensagem original segue sem mudança.
+- **Passar adiante:** texto ou número que é o resultado emitido na saída. Ele vai para onde o campo **Saída** disser (por padrão, `msg.payload`). Vazio, com a Saída em `msg.payload`, a mensagem original segue sem mudança.
 
 Se o comando falhar, nada sai. Se o nó for reimplantado durante a espera, a espera é cancelada. A etiqueta do nó mostra `código=valor` (verde quando verdadeiro), `offline`, `aguardando aparelho`, `conta: motivo` (problema na conta), `sem chave` (aparelho cifrado sem chave) ou o erro em vermelho.
 
