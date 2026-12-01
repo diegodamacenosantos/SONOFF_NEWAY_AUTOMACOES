@@ -100,7 +100,8 @@ Envia o comando ao aparelho. Por padrão o nó não tem saída.
 
 **Qual valor enviar**
 
-- **Campo Comando (valor fixo):** tem um seletor de tipo (texto, número ou booleano). Preenchido, qualquer mensagem na entrada envia esse valor ao Código escolhido, sem precisar de *inject* com payload. Com o Código em "Todos", o código vem de `msg.topic`. Em texto, `ON`/`true` e `OFF`/`false` viram verdadeiro e falso, e número em texto vira número (`1` liga e `0` desliga). Para ligar um relé: Código `switch_1`, Comando booleano `true`, e um *inject* qualquer na entrada.
+- **Campo Comando (valor fixo):** tem um seletor de tipo (texto, número, booleano ou `msg.`). Preenchido, qualquer mensagem na entrada envia esse valor ao Código escolhido, sem precisar de *inject* com payload. Com o Código em "Todos", o código vem de `msg.topic`. Em texto, `ON`/`true` e `OFF`/`false` viram verdadeiro e falso, e número em texto vira número (`1` liga e `0` desliga). Para ligar um relé: Código `switch_1`, Comando booleano `true`, e um *inject* qualquer na entrada.
+- **Campo Comando em `msg.`:** o valor é lido da propriedade que você escrever, por exemplo `msg.comando` (vazio = `msg.payload`). Valem as mesmas regras do item abaixo para valor, objeto e lista. Se a propriedade não existir na mensagem, nada é enviado e o nó mostra o erro.
 - **Campo Comando vazio:** o valor vem da mensagem:
   - Com um Código escolhido, `msg.payload` é o valor. `ON`, `true` e `1` ligam; `OFF`, `false` e `0` desligam.
   - Com o Código em "Todos", o código vem de `msg.topic` e o valor de `msg.payload`, ou `msg.payload` é um objeto como `{"switch_1": true}` ou uma lista como `[{"code":"switch_1","value":true}]`.
